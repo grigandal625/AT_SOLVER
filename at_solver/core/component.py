@@ -3,9 +3,6 @@ import logging
 from typing import Awaitable
 from typing import Dict
 from typing import List
-from typing import Optional
-from typing import TypedDict
-from typing import Union
 from uuid import UUID
 from xml.etree.ElementTree import Element
 
@@ -20,62 +17,15 @@ from at_queue.core.session import ConnectionParameters
 from at_queue.utils.decorators import authorized_method
 
 from at_solver.core.goals import Goal
+from at_solver.core.models import RunResultModel
+from at_solver.core.models import WMItemModel
 from at_solver.core.solver import Solver
 from at_solver.core.solver import SOLVER_MODE
 from at_solver.core.trace import Trace
-from at_solver.core.wm import KBValueDict
 from at_solver.core.wm import WorkingMemory
 
 
 logger = logging.getLogger(__name__)
-
-
-class WMItemDict(TypedDict):
-    ref: str
-    value: Optional[Union[str, int, float, bool]]
-    belief: Optional[Union[int, float]]
-    probability: Optional[Union[int, float]]
-    accuracy: Optional[Union[int, float]]
-
-
-class ForwardStepDict(TypedDict):
-    initial_wm_state: Dict[str, KBValueDict]
-    final_wm_state: Dict[str, KBValueDict]
-    conflict_rules: List[str]
-    selected_rule: str
-    fired_rules: List[str]
-    rule_condition_value: Union[int, float, str, bool, None]
-
-
-class SelectGoalStepDict(TypedDict):
-    initial_wm_state: Dict[str, KBValueDict]
-    final_goal: str
-    final_goal_stack: List[str]
-    current_goal: str
-    current_goal_stack: List[str]
-
-
-class ReachGoalStepDict:
-    initial_wm_state: Dict[str, KBValueDict]
-    final_wm_state: Dict[str, KBValueDict]
-    conflict_rules: List[str]
-    selected_rule: str
-    fired_rules: List[str]
-    rule_condition_value: Union[int, float, str, bool, None]
-
-    final_goal: str
-    final_goal_stack: List[str]
-    current_goal: str
-    current_goal_stack: List[str]
-
-
-class TraceDict(TypedDict):
-    steps: List[Union[ForwardStepDict, SelectGoalStepDict, ReachGoalStepDict]]
-
-
-class RunResultDict(TypedDict):
-    wm: Dict[str, KBValueDict]
-    trace: TraceDict
 
 
 class ATSolver(ATComponent):
@@ -208,7 +158,7 @@ class ATSolver(ATComponent):
         return True
 
     @authorized_method
-    async def update_wm(self, items: List[WMItemDict], clear_before: bool = True, auth_token: str = None) -> bool:
+    async def update_wm(self, items: List[WMItemModel], clear_before: bool = True, auth_token: str = None) -> bool:
         auth_token_or_user_id = await self.get_user_id_or_token(auth_token, raize_on_failed=False)
         solver = self.get_solver(auth_token_or_user_id=auth_token_or_user_id)
         if clear_before:
@@ -253,7 +203,7 @@ class ATSolver(ATComponent):
         return True
 
     @authorized_method
-    async def get_trace_and_wm(self, auth_token: str) -> RunResultDict:
+    async def get_trace_and_wm(self, auth_token: str) -> RunResultModel:
         auth_token_or_user_id = await self.get_user_id_or_token(auth_token, raize_on_failed=False)
         solver = self.get_solver(auth_token_or_user_id=auth_token_or_user_id)
         return {"trace": solver.trace.__dict__, "wm": solver.wm.all_values_dict}
@@ -267,7 +217,7 @@ class ATSolver(ATComponent):
         return True
 
     @authorized_method
-    async def run(self, auth_token: str) -> RunResultDict:
+    async def run(self, auth_token: str) -> RunResultModel:
         auth_token_or_user_id = await self.get_user_id_or_token(auth_token, raize_on_failed=False)
         solver = self.get_solver(auth_token_or_user_id=auth_token_or_user_id)
         trace = await solver.run()
