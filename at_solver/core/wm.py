@@ -37,6 +37,7 @@ class KBValueDict(TypedDict):
 class WorkingMemory:
     env: KBInstance = field(init=False)
     locals: Dict[str, KBValue] = field(init=False, default_factory=dict)
+    _requested_references: set[str] = field(init=False, default_factory=set)
     kb: KnowledgeBase
 
     def create_instance(
@@ -106,16 +107,48 @@ class WorkingMemory:
 
     def get_instance_by_ref(self, ref: KBReference, env: KBInstance = None) -> KBInstance:
         env = env or self.env
-        if ref.fullfiled:
+
+        cached = False
+
+        try:
+            ref_upper_path = self._get_ref_upper_path(ref)
+            cached = ref_upper_path in self._requested_references
+        except RuntimeError:
+            pass
+        if ref.fullfiled and cached:
             if ref.ref is None:
                 return ref.target
             return self.get_instance_by_ref(ref.ref, ref.target)
         for prop in env.properties:
             if prop.id == ref.id:
                 ref.target = prop
+                try:
+                    ref_upper_path = self._get_ref_upper_path(ref)
+                    self._requested_references.add(ref_upper_path)
+                except RuntimeError:
+                    pass  # ref can not be cached
+                self._requested_references
                 if ref.ref is not None:
                     return self.get_instance_by_ref(ref.ref, prop)
                 return prop
+
+    @staticmethod
+    def _get_ref_upper_path(ref: SimpleReference) -> str | None:
+        if not isinstance(ref, SimpleReference):
+            return None
+
+        if ref.owner is None:
+            return None
+
+        if not isinstance(ref.owner, SimpleReference):
+            return ref.id
+
+        upper_path = WorkingMemory._get_ref_upper_path(ref.owner)
+
+        if upper_path is None:
+            raise RuntimeError("Bad reference in solver for identify: " + ref.krl)
+
+        return upper_path + "." + ref.id
 
     def get_value_by_ref(self, ref: KBReference, env: KBInstance = None) -> KBValue:
         env = env or self.env
