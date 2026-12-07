@@ -142,14 +142,14 @@ class WorkingMemory:
             return None
 
         if not isinstance(ref.owner, SimpleReference):
-            return ref.id + "-" + id(ref)
+            return ref.id + "-" + str(id(ref))
 
         upper_path = WorkingMemory._get_ref_upper_path(ref.owner)
 
         if upper_path is None:
             raise RuntimeError("Bad reference in solver for identify: " + ref.krl)
 
-        return upper_path + "." + ref.id + "-" + id(ref)
+        return upper_path + "." + ref.id + "-" + str(id(ref))
 
     def get_value_by_ref(self, ref: KBReference, env: KBInstance = None) -> KBValue:
         env = env or self.env
