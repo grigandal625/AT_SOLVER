@@ -112,7 +112,7 @@ class WorkingMemory:
 
         try:
             ref_upper_path = self._get_ref_upper_path(ref)
-            cached = ref_upper_path in self._requested_references
+            cached = ref_upper_path is not None and ref_upper_path in self._requested_references
         except RuntimeError:
             pass
         if ref.fullfiled and cached:
@@ -124,7 +124,8 @@ class WorkingMemory:
                 ref.target = prop
                 try:
                     ref_upper_path = self._get_ref_upper_path(ref)
-                    self._requested_references.add(ref_upper_path)
+                    if ref_upper_path is not None:
+                        self._requested_references.add(ref_upper_path)
                 except RuntimeError:
                     pass  # ref can not be cached
                 self._requested_references
@@ -135,9 +136,6 @@ class WorkingMemory:
     @staticmethod
     def _get_ref_upper_path(ref: SimpleReference) -> str | None:
         if not isinstance(ref, SimpleReference):
-            return None
-
-        if ref.owner is None:
             return None
 
         if not isinstance(ref.owner, SimpleReference):
