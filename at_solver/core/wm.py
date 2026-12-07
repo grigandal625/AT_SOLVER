@@ -115,9 +115,11 @@ class WorkingMemory:
             cached = ref_upper_path is not None and ref_upper_path in self._requested_references
         except RuntimeError:
             pass
+
         if ref.fullfiled and cached:
             if ref.ref is None:
                 return ref.target
+            ref.ref.owner = ref
             return self.get_instance_by_ref(ref.ref, ref.target)
         for prop in env.properties:
             if prop.id == ref.id:
@@ -130,6 +132,7 @@ class WorkingMemory:
                     pass  # ref can not be cached
                 self._requested_references
                 if ref.ref is not None:
+                    ref.ref.owner = ref
                     return self.get_instance_by_ref(ref.ref, prop)
                 return prop
 
