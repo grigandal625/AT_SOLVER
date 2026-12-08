@@ -53,8 +53,8 @@ class BasicEvaluator:
 
         elif isinstance(v, SimpleOperation):
             left_v = self.eval(v.left)
-            if left_v.content is None:
-                return KBValue(content=None)
+            # if left_v.content is None:
+            #     return KBValue(content=None)
             if v.is_binary:
                 right_v = self.eval(v.right)
                 if right_v.content is None:
@@ -130,42 +130,56 @@ def eval_xor(left: SimpleValue, right: SimpleValue) -> KBValue:
 
 
 def eval_neg(v: SimpleValue, *args, **kwargs) -> KBValue:
+    if v.content is None:
+        return KBValue(content=None)
     content = -1 * unify_number(v.content)
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_add(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = left.content + right.content
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_sub(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = left.content - right.content
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_mul(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = unify_number(left.content) * unify_number(right.content)
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_div(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = unify_number(left.content) / unify_number(right.content)
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_mod(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = unify_number(left.content) % unify_number(right.content)
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
 
 
 def eval_pow(left: SimpleValue, right: SimpleValue) -> KBValue:
+    if left.content is None or right.content is None:
+        return KBValue(content=None)
     content = unify_number(left.content) ** unify_number(right.content)
     non_factor = NonFactor()  # TODO: calculate non_factor
     return KBValue(content=content, non_factor=non_factor)
